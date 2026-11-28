@@ -1,0 +1,87 @@
+Once you have narrowed it down to only a few potential candidates, you can score each of these candidates and pick the one with the best score.
+One way to do this is to use Chi squared on letter frequencies compared to English's known distribution.
+<code>
+ciphertext = "0110101101100000101100111100000010111110100010111111011001010110" # ...
+N = 7
+nth_bytes = [[] for _ in range(N)] # Create N empty lists, one per offset
+
+
+for i in range(0, len(ciphertext), 8):
+    byte = ciphertext[i:i+8]
+    
+    offset = (i // 8) % N
+
+    nth_bytes[offset].append(byte)
+
+
+def xor(ct_byte, key_byte):
+    # Convert both to intigers to use Python's built-in XOR operator
+    ct_int = int(ct_byte, 2)
+    key_int = int(key_byte, 2)
+    
+    # XOR the two integers and convert back to binary string
+    xor_int = ct_int ^ key_int
+
+    xor_bin = format(xor_int, '08b')  # Format as 8-bits
+
+    return xor_bin
+
+def printable(bs):
+    for b in bs:
+        b = int(b, 2)
+        if not (32 <= b <= 126 or b == 10):
+            return False
+    return True
+
+
+ENGLISH_LETTER_FREQUENCIES = [8.2,1.5,2.8,4.3,12.7,2.2,2.0,6.1,7.0,0.2,0.8,4.0,2.4,6.8,7.5,1.9,0.1,6.0,6.3,9.1,2.8,1.0,2.4,0.2,2.0,0.1] 
+ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".lower()
+ALPHABET_BYTES = [format(ord(c), '08b') for c in ALPHABET]
+
+def score(decrypted_bytes):
+    "Single letter frequencies. Score is disparity between text's and English's frequencies"
+    frequencies = {} 
+
+    # Skip spaces such that this works both with and without spaces in the text.
+    num_spaces = 0
+    space_byte = format(ord(' '), '08b')
+
+    for byte in decrypted_bytes: 
+        if byte == space_byte:
+            num_spaces += 1
+            continue
+        if byte not in ALPHABET_BYTES:
+            continue
+        if byte not in frequencies:
+            frequencies[byte] = 0
+        frequencies[byte] += 1
+            
+    s = 0 
+    text_length = len(decrypted_bytes) - num_spaces
+    for i in range(len(ALPHABET_BYTES)):
+        letter_byte = ALPHABET_BYTES[i]
+        letter_frequency = frequencies.get(letter_byte, 0) / text_length if text_length > 0 else 0
+        s += (letter_frequency - (ENGLISH_LETTER_FREQUENCIES[i] / 100))**2
+    return -s
+
+
+for offset in range(N):
+    slice = nth_bytes[offset]
+    print(f"Offset {offset}:")
+    best_score = float('-inf')
+    best_key_byte = None
+    for k in range(256):
+        key_byte = format(k, '08b')  # Format k as 8-bit binary
+        decrypted_bytes = [xor(byte, key_byte) for byte in slice]
+        
+        if not printable(decrypted_bytes):
+            continue
+
+        s = score(decrypted_bytes)
+
+        if s > best_score:
+            best_score = s
+            best_key_byte = key_byte
+
+    print(best_key_byte)
+</code>
