@@ -27,7 +27,7 @@
         "start_time": "2026-11-30T15:00:00Z",
         "end_time": "2026-12-06T23:59:59Z",
         "title":"A Matter of Record",
-        "deadlines":"Opens: 2026-11-30 15:00 UTC\nCloses: 2026-12-06 23:59 UTC\nPoint deadlines TBC"
+        "deadlines":"30-11-2026 15:00 UTC - Opens\n01-12-2026 23:59 UTC - 30 points\n02-12-2026 23:59 UTC - 25 points\n03-12-2026 23:59 UTC - 20 points\n04-12-2026 23:59 UTC - 15 points\n05-12-2026 23:59 UTC - 10 points\n06-12-2026 23:59 UTC - 5 points"
     },
     "mission_5": {
         "start_time": "2026-12-07T15:00:00Z",
