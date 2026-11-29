@@ -1,0 +1,12 @@
+M.E. - project notes
+The anonymisation result is still bothering me. Removing names, account IDs and the obvious identifiers works surprisingly well if all I want to do is stop someone searching the dataset directly. It does not remove all of the structure, though. There are still patterns in the interaction data which seem to survive the process.
+I thought this was probably just an artefact of the way I built the dataset, but Price's work makes that harder to dismiss.
+Daniel Price - "Attribution without attribution". Interesting result: writing from separate pseudonymous accounts can be linked even when the author has deliberately avoided using the same name, profile information or obvious phrases. His method is very different from mine, and he is mostly interested in authorship, but the underlying problem looks surprisingly similar.
+Also look at Morgan's network work. She isn't interested in individual accounts at all. Her models use the structure of relationships between accounts, and some of the same effects seem to remain after identifying information has been removed.
+Mehta's group are doing something similar with traffic timing. They don't need the contents of messages, only the patterns around them. That ought to be reassuring for anyone working on encrypted systems, but perhaps it shouldn't be.
+Reyes has the most annoying result of all. Tiny differences in the way people interact with software seem to persist between sessions. Individually the signals are useless. Combined with anything else they might not be.
+Individually weak signals remain weak. Combination is another matter.
+Need to test whether the effect survives deliberate separation. If the same person uses different systems, accounts and routines, can the common structure still be recovered?
+One other thing: several of these papers acknowledge funding from the Horizon Foundation. I have no idea why a general research foundation would be interested in this sort of work, but it appears more than once. Worth checking.
+I should probably speak to Price before the conference. If the effect is real, his assumptions and mine may be describing the same problem from opposite directions.
+M.E.
