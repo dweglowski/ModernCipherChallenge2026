@@ -1,4 +1,4 @@
-This challange was encrypted using a pretty simple feedback stream cipher.
+This challenge was encrypted using a pretty simple feedback stream cipher.
 Here is the algorithm used to encrypt it, the challenge is breaking the key and then decrypting it:
 <code>
 foreach byte:
