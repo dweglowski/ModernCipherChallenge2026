@@ -1,0 +1,48 @@
+{
+    "hints": [
+        {
+            "number": 1,
+            "start_time": "2026-12-01T15:00:00Z"
+        },
+        {
+            "number": 2,
+            "start_time": "2026-12-02T00:00:00Z"
+        },
+        {
+            "number": 3,
+            "start_time": "2026-12-02T15:00:00Z"
+        },
+        {
+            "number": 4,
+            "start_time": "2026-12-03T00:00:00Z"
+        },
+        {
+            "number": 5,
+            "start_time": "2026-12-03T15:00:00Z"
+        },
+        {
+            "number": 6,
+            "start_time": "2026-12-04T00:00:00Z"
+        },
+        {
+            "number": 7,
+            "start_time": "2026-12-04T15:00:00Z"
+        },
+        {
+            "number": 8,
+            "start_time": "2026-12-05T00:00:00Z"
+        },
+        {
+            "number": 9,
+            "start_time": "2026-12-05T15:00:00Z"
+        },
+        {
+            "number": 10,
+            "start_time": "2026-12-06T00:00:00Z"
+        },
+        {
+            "number": 11,
+            "start_time": "2026-12-06T15:00:00Z"
+        }
+    ]
+}

@@ -1,0 +1,10 @@
+This challange was encrypted using a pretty simple feedback stream cipher.
+Here is the algorithm used to encrypt it, the challenge is breaking the key and then decrypting it:
+<code>
+foreach byte:
+    Keystream_byte = low(state)
+    cipher_byte = plain_byte XOR Keystream_byte
+    state = ROTL16(state, 5)
+    state = state XOR (cipher_byte << 8)
+</code>
+Also, in case you find it useful, the first letter in the decrypt is 'F'.
