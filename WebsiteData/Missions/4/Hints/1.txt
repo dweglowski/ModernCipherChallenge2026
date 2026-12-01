@@ -1,0 +1,1 @@
+XOR is self inverse. If you can recover the keystream, XOR it with the ciphertext and you will have recovered the plaintext.
