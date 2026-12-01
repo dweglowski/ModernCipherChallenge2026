@@ -1,0 +1,2 @@
+To get the keystream, you need two things, the initial state and the algorithm to generate the next state and key byte. 
+Probably worth starting by implementing the algorithm described in the case files.
