@@ -1,0 +1,34 @@
+<code>
+ciphertext = "13d820908b15fd93a2544218237271702e123bec"
+
+def decode_ASCII(encoded):
+    ...
+
+def decode_hex(encoded):
+    ...
+
+
+def ROTL16(value, shift):
+    # Rotate a 16-bit integer value to the left by the specified number of bits
+    return ((value << shift) & 0xFFFF) | (value >> (16 - shift))
+
+def decrypt_stream_cipher(ciphertext_bytes, key):
+    # Decrypts the ciphertext bytes using a stream cipher with the given key
+    state = int.from_bytes(key, 'big')
+    decrypted = b""
+    for byte in ciphertext_bytes:
+        keystream = state & 0xFF  # Use the least significant byte of the state as the keystream
+        plain_byte = byte ^ keystream  # XOR the ciphertext byte with the keystream byte
+        decrypted += bytes([plain_byte])  # Append the decrypted byte to the result
+
+        state = ROTL16(state, 5)
+        state ^= byte << 8
+
+    return decrypted
+
+key = bytes([0b00110011, 0b10101010])
+ciphertext_bytes = decode_hex(ciphertext)
+plaintext_bytes = decrypt_stream_cipher(ciphertext_bytes, key)
+plaintext = decode_ASCII(plaintext_bytes)
+print(plaintext)
+</code>
