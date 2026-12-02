@@ -1,0 +1,13 @@
+The best way of understanding how the algorithm works is to split it up into steps.
+
+First, Keystream_byte = low(state). This takes the least significant (rightmost) 8 bits of the 16 bit state and uses it as the next byte of the keystream.
+E.g. if the state was 00110011 10101010, it would take 10101010 as Keystream_byte.
+
+Next, cipher_byte = plain_byte XOR Keystream_byte. This XORs the next byte of plaintext with Keystream_byte.
+
+Next, state = ROTL16(state, 5). This takes the 16 bit state and moves it 5 bits to the left, wrapping around.
+E.g. ROTL16(00110011 10101010, 5) would be: 011 10101010 00110.
+
+Finally, state = state XOR (cipher_byte << 8). This XORs the ciphertext byte with the upper half of the state, essentially mixing the ciphertext into the next state.
+
+These steps are then repeated for every byte in the plaintext. Decrypting would be very similar to this.
