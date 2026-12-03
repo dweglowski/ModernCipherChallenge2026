@@ -1,0 +1,1 @@
+The state is 2 bytes long, though if you are a bit clever, you might only need to brute force half of it.
