@@ -1,0 +1,1 @@
+Now that you have an algorithm to generate the key stream from an initial state, all you need to do is brute force the initial state.
