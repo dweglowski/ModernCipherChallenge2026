@@ -1,1 +1,2 @@
-Hint 7
+The algorithm performs the first XOR before generating the next state. 
+That, combined with some additional information you may have about how the message starts, can leak the entire lower half of the key.
