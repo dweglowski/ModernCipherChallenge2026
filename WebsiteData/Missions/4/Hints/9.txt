@@ -1,0 +1,1 @@
+Now there are only 256 possibilities left. Similar to mission 3, you can brute force it and pick the only decrypt which produces only printable characters.
