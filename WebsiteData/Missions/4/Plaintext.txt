@@ -1,0 +1,47 @@
+From: Research Repository Administrator
+To: Research Office, Southbridge University
+Subject: Withdrawal request - Ellison, M. / Residual Structure in Anonymous Interaction Data
+
+I am writing to confirm that we have removed the above preprint from the public repository following a request received on 14 May.
+
+The request was not made by Dr Ellison directly. It was submitted on behalf of the university and asked that both the manuscript and associated supplementary material be withdrawn pending review of the methodology.
+
+Please let me know if this was not authorised by the Research Office. In particular, the repository team would normally expect the author or department to initiate a withdrawal, and I cannot find a corresponding request in the original submission record.
+
+---
+
+From: Research Office, Southbridge University
+To: Research Repository Administrator
+Subject: Re: Withdrawal request - Ellison, M.
+
+Thank you. The request was authorised, although I don't believe it came from the department.
+
+I have checked with Professor Whitmore, who confirms that the work is currently subject to an external review. We were asked not to circulate the manuscript while that review is under way.
+
+The external organisation involved is the Horizon Foundation. They have been supporting some related research in the faculty, and their legal team contacted the university to request that the paper not be distributed until the review is complete.
+
+I don't have any further details on the review itself. The instruction came through the University's Research Risk Committee, so I assume the appropriate checks have been carried out.
+
+Regards,
+
+S. Patel
+
+---
+
+From: Research Repository Administrator
+To: S. Patel
+Subject: Re: Withdrawal request - Ellison, M.
+
+Understood. I have updated the record accordingly.
+
+For completeness, there is also a second request in the system concerning a paper by Daniel Price. That one has not yet been actioned because the paper is still under review by the publisher.
+
+The wording is almost identical:
+"Please ensure that materials relating to cross-domain identity attribution are not circulated while the current methodological assessment is ongoing."
+
+The contact details are the same Horizon Foundation office.
+
+I thought you would want to know.
+
+Best,
+A. Greene
