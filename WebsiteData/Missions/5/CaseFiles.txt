@@ -1,0 +1,163 @@
+This is a lot of information. 
+I know it may seem like too much, but I promise you that with a bit of research all of this will make sense.
+
+This challenge will have you investigating how AES works and then implementing and breaking your own mini AES.
+
+If you get stuck, the hints are your friend. By the last hint, you will be walked through how to implement each step and also how to automatically break it.
+
+Good luck :)
+
+
+Mini AES
+Block size: 16 bits
+Key size: 24 bits
+Number of rounds: 4
+State size: 2x2 nibble
+
+
+State layout:
+A 16-bit block is split into four nibbles:
+<code>
+n0 = bits 15..12
+n1 = bits 11..8
+n2 = bits 7..4
+n3 = bits 3..0
+</code>
+
+These are arranged into a 2x2 state like this:
+<code>
+[ n0  n2 ]
+[ n1  n3 ]
+</code>
+
+
+S-box
+Each nibble is replaced using this 4-bit S-box:
+<code>
+0x0 -> 0x0
+0x1 -> 0xE
+0x2 -> 0x4
+0x3 -> 0xD
+0x4 -> 0x7
+0x5 -> 0x1
+0x6 -> 0xA
+0x7 -> 0xF
+0x8 -> 0xC
+0x9 -> 0x3
+0xA -> 0x9
+0xB -> 0x8
+0xC -> 0x5
+0xD -> 0x2
+0xE -> 0xB
+0xF -> 0x6
+</code>
+The inverse S-box is the reverse mapping.
+
+
+ShiftRows
+Row 0 is unchanged.
+Row 1 is rotated left by 1 position.
+
+So:
+<code>
+[ a  b ]      [ a  b ]
+[ c  d ]  ->  [ d  c ]
+</code>
+
+
+MixColumns
+As an exception, you MAY use AI to try and understand how this part works.
+Columns are mixed independently using arithmetic in GF(2^4).
+The field uses the irreducible polynomial:
+<code>
+x^4 + x + 1
+</code>
+which corresponds to:
+<code>
+0b10011
+</code>
+The MixColumns matrix is:
+<code>
+[ 1  4 ]
+[ 4  1 ]
+</code>
+
+So for each column:
+<code>
+out0 = in0 XOR (4 * in1)
+out1 = (4 * in0) XOR in1
+</code>
+where multiplication is in GF(2^4).
+
+Inverse MixColumns
+The inverse matrix is:
+<code>
+[ 9  2 ]
+[ 2  9 ]
+</code>
+So for each column:
+<code>
+out0 = (9 * in0) XOR (2 * in1)
+out1 = (2 * in0) XOR (9 * in1)
+</code>
+again using GF(2^4).
+
+
+Key format
+The secret master key is 24 bits
+
+Example:
+11111111 11111111 11111111
+
+
+Key schedule
+The 24-bit master key is expanded into five 16-bit round keys.
+Let the 24-bit key be treated as an integer K.
+Define a 24-bit left rotation:
+<code>
+rotl24(K, r)
+</code>
+Then derive the round keys like this:
+<code>
+rk0 = (rotl24(K, 0)  >> 8) & 0xFFFF
+rk1 = (rotl24(K, 5)  >> 8) & 0xFFFF
+rk2 = (rotl24(K, 10) >> 8) & 0xFFFF
+rk3 = (rotl24(K, 15) >> 8) & 0xFFFF
+rk4 = (rotl24(K, 20) >> 8) & 0xFFFF
+</code>
+These five values are the round keys used by the cipher.
+
+
+Encryption process
+For one 16-bit block:
+    Convert the block into the 2x2 nibble state.
+    Apply AddRoundKey with rk0.
+    Perform 3 full rounds:
+        SubBytes
+        ShiftRows
+        MixColumns
+        AddRoundKey
+    Perform the final round:
+        SubBytes
+        ShiftRows
+        AddRoundKey with rk4
+
+
+Decryption process
+Decryption reverses the steps in the opposite order using the inverse S-box, inverse ShiftRows, and inverse MixColumns.
+
+
+Padding
+Plaintext is padded with PKCS#7-style padding for a 2-byte block size.
+
+If the plaintext length is already a multiple of 2 bytes, a full 2-byte padding block is still added.
+
+
+
+Test vector
+Use this to confirm the implementation is correct:
+<code>
+Key: 01010101 00110011 11001100
+Plaintext: This is a test
+Ciphertext: df991f4a9d5225cda6722eb354c197d6
+</code>
