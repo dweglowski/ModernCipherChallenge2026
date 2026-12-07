@@ -14,7 +14,7 @@ for i in range(0, len(ciphertext), 8):
 
 
 def xor(ct_byte, key_byte):
-    # Convert both to intigers to use Python's built-in XOR operator
+    # Convert both to integers to use Python's built-in XOR operator
     ct_int = int(ct_byte, 2)
     key_int = int(key_byte, 2)
     
