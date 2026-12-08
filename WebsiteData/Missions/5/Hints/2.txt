@@ -1,0 +1,32 @@
+<code>
+MOD_POLY = 0b10011
+
+def gf_mul(a, b):
+    """Multiply two nibbles in GF(2^4) modulo x^4 + x + 1."""
+    # Ensure a and b are 4-bit values
+    a &= 0xF
+    b &= 0xF
+    result = 0
+
+    for _ in range(4):
+        # If the least significant bit of b is 1, add a to the result
+        if b & 1:
+            result ^= a # Adding in GF(2^n) is XOR
+
+        # Shift a left by 1 (multiply by x)
+        carry = a & 0x8 # if 4th bit is set, shifting left will cause a x^4 term which needs to recduced later
+        a = (a << 1) & 0xF # multiplies by x and keeps it as a 4-bit value
+
+
+        # Reduce modulo the polynomial if shifting a cause an x^4 term
+        if carry:
+            # x^4 + x + 1 = 0 so x^4 = x + 1
+            a ^= (MOD_POLY & 0xF) # subract the lower 4 bits of the polynomial 0011 (done by xoring with 0011)
+
+        b >>= 1 # Shift b right by 1 (divide by x)
+
+    return result & 0xF
+
+
+print(gf_mul(7, 13))
+</code>
