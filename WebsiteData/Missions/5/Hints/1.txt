@@ -1,0 +1,37 @@
+The first thing to understand is Galois Fields.
+In MixColumns, you need to perform addition and multiplication in GF(2^4). You don't need to understand how or why Galois Fields work, only how to perform these two operations.
+
+GF(2^4) has 16 values, from 0 to 15. We represent these using 4 bits.
+
+Addition:
+This is quite simple. To add two numbers in a Galois Field, XOR the two values together.
+
+For example, 5+11:
+<code>
+    0101
+XOR 1011
+    ----
+    1110
+</code>
+So: 5+11 = 14
+
+
+Multiplication:
+This can be done using a method similar to binary multiplication, called double and add.
+
+To double a number:
+    Shift it one bit to the left.
+    If this produces a fifth bit, reduce the result by XORing it with the irreducible polynomial, 0b10011 (given in the casefiles).
+
+To multiply by another number:
+    Repeatedly double the original number to calculate its multiples by powers of 2.
+    Look at the binary representation of the multiplier and XOR together the multiples corresponding to its set bits.
+
+For example:
+<code>
+7 * 13 = (7 * 8) XOR (7 * 4) XOR (7 * 1)
+</code>
+This is because 13 = 8 + 4 + 1.
+
+
+This should be everything you need to implement MixColumns!
