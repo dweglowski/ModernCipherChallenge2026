@@ -1,0 +1,24 @@
+<code>
+SBOX = [
+    0x0, 0xE, 0x4, 0xD,
+    0x7, 0x1, 0xA, 0xF,
+    0xC, 0x3, 0x9, 0x8,
+    0x5, 0x2, 0xB, 0x6,
+]
+INV_SBOX = [0] * 16
+for i, v in enumerate(SBOX):
+    INV_SBOX[v] = i
+
+def sub_bytes(state):
+    """
+    Substitute each nibble in the state using the S-box.
+    """
+    return [[SBOX[x] for x in row] for row in state]
+
+
+def inv_sub_bytes(state):
+    """
+    Invert the substitution using the inverse S-box.
+    """
+    return [[INV_SBOX[x] for x in row] for row in state]
+</code>
