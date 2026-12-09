@@ -1,0 +1,51 @@
+<code>
+def shift_rows(state):
+    """
+    Shift the rows of the state to the left.
+    Row 0 is unchanged, row 1 is rotated left by 1.
+    """
+    return [
+        state[0][:],
+        state[1][1:] + state[1][:1],
+    ]
+
+def inv_shift_rows(state):
+    """
+    Inverse shift rows operation.
+    Row 0 is unchanged, row 1 is rotated right by 1.
+    """
+    return [
+        state[0][:],
+        state[1][-1:] + state[1][:-1],
+    ]
+
+def state_from_block(block16):
+    """
+    Convert a 16-bit block into a 2x2 nibble state.
+
+    Layout:
+        [ n0 n2 ]
+        [ n1 n3 ]
+
+    where block = n0 || n1 || n2 || n3 (4 bits each).
+    """
+
+    block16 &= 0xFFFF # Take only the lower 16 bits
+    n0 = (block16 >> 12) & 0xF # Take first 4 bits
+    n1 = (block16 >> 8) & 0xF # Take next 4 bits
+    n2 = (block16 >> 4) & 0xF # Take next 4 bits
+    n3 = block16 & 0xF # Take last 4 bits
+    return [[n0, n2], [n1, n3]]
+
+
+def block_from_state(state):
+    """
+    Convert a 2x2 nibble state back into a 16-bit block.
+    """
+    return (
+        ((state[0][0] & 0xF) << 12)
+        | ((state[1][0] & 0xF) << 8)
+        | ((state[0][1] & 0xF) << 4)
+        | (state[1][1] & 0xF)
+    )
+</code>
