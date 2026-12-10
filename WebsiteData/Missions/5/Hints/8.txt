@@ -1,0 +1,273 @@
+<code>
+ciphertext = """df991f4a9d5225cda6722eb354c197d6"""
+ciphertext = ciphertext.strip("\n")
+
+def decode_ASCII(encoded):
+    decoded = ""
+    for byte in encoded:
+        decoded += chr(byte)
+    return decoded
+
+def decode_hex(encoded):
+    decoded = b""
+    for i in range(0, len(encoded), 2):
+        hex_pair = encoded[i:i+2]  # Get a pair of hex digits
+        byte_value = int(hex_pair, 16)  # Convert hex to integer
+        decoded += bytes([byte_value])  # Append the byte to the result
+    return decoded
+
+
+
+SBOX = [
+    0x0, 0xE, 0x4, 0xD,
+    0x7, 0x1, 0xA, 0xF,
+    0xC, 0x3, 0x9, 0x8,
+    0x5, 0x2, 0xB, 0x6,
+]
+INV_SBOX = [0] * 16
+for i, v in enumerate(SBOX):
+    INV_SBOX[v] = i
+
+MOD_POLY = 0b10011
+
+def gf_mul(a, b):
+    """Multiply two nibbles in GF(2^4) modulo x^4 + x + 1."""
+    # Ensure a and b are 4-bit values
+    a &= 0xF
+    b &= 0xF
+    result = 0
+
+    for _ in range(4):
+        # If the least significant bit of b is 1, add a to the result
+        if b & 1:
+            result ^= a # Adding in GF(2^n) is XOR
+
+        # Shift a left by 1 (multiply by x)
+        carry = a & 0x8 # if 4th bit is set, shifting left will cause a x^4 term which needs to recduced later
+        a = (a << 1) & 0xF # multiplies by x and keeps it as a 4-bit value
+
+
+        # Reduce modulo the polynomial if shifting a cause an x^4 term
+        if carry:
+            # x^4 + x + 1 = 0 so x^4 = x + 1
+            a ^= (MOD_POLY & 0xF) # subract the lower 4 bits of the polynomial 0011 (done by xoring with 0011)
+
+        b >>= 1 # Shift b right by 1 (divide by x)
+
+    return result & 0xF
+
+def rotl16(x, r):
+    """
+    Rotate a 16-bit integer x to the left by r bits.
+    """
+    x &= 0xFFFF
+    r %= 16
+    return ((x << r) & 0xFFFF) | (x >> (16 - r))
+
+
+def state_from_block(block16):
+    """
+    Convert a 16-bit block into a 2x2 nibble state.
+
+    Layout:
+        [ n0 n2 ]
+        [ n1 n3 ]
+
+    where block = n0 || n1 || n2 || n3 (4 bits each).
+    """
+
+    block16 &= 0xFFFF # Take only the lower 16 bits
+    n0 = (block16 >> 12) & 0xF # Take first 4 bits
+    n1 = (block16 >> 8) & 0xF # Take next 4 bits
+    n2 = (block16 >> 4) & 0xF # Take next 4 bits
+    n3 = block16 & 0xF # Take last 4 bits
+    return [[n0, n2], [n1, n3]]
+
+
+def block_from_state(state):
+    """
+    Convert a 2x2 nibble state back into a 16-bit block.
+    """
+    return (
+        ((state[0][0] & 0xF) << 12)
+        | ((state[1][0] & 0xF) << 8)
+        | ((state[0][1] & 0xF) << 4)
+        | (state[1][1] & 0xF)
+    )
+
+def add_round_key(state, rk):
+    """
+    Add the round key to the state (XORs it).
+    """
+    key_state = state_from_block(rk)
+    return [
+        [state[r][c] ^ key_state[r][c] for c in range(2)]
+        for r in range(2)
+    ]
+
+def sub_bytes(state):
+    """
+    Substitute each nibble in the state using the S-box.
+    """
+    return [[SBOX[x] for x in row] for row in state]
+
+
+def inv_sub_bytes(state):
+    """
+    Invert the substitution using the inverse S-box.
+    """
+    return [[INV_SBOX[x] for x in row] for row in state]
+
+
+def shift_rows(state):
+    """
+    Shift the rows of the state to the left.
+    Row 0 is unchanged, row 1 is rotated left by 1.
+    """
+    return [
+        state[0][:],
+        state[1][1:] + state[1][:1],
+    ]
+
+def inv_shift_rows(state):
+    """
+    Inverse shift rows operation.
+    Row 0 is unchanged, row 1 is rotated right by 1.
+    """
+    return [
+        state[0][:],
+        state[1][-1:] + state[1][:-1],
+    ]
+
+
+def mix_columns(state):
+    """
+    Column mixing over GF(2^4) using:
+        [1 4]
+        [4 1]
+    """
+    out = [[0, 0], [0, 0]]
+
+    # Multiply each column by the mixing matrix
+    for c in range(2):
+        a0 = state[0][c]
+        a1 = state[1][c]
+        out[0][c] = a0 ^ gf_mul(4, a1)
+        out[1][c] = gf_mul(4, a0) ^ a1
+    return out
+
+
+def inv_mix_columns(state):
+    """
+    Inverse of the above matrix:
+        [9 2]
+        [2 9]
+    """
+    out = [[0, 0], [0, 0]]
+    for c in range(2):
+        a0 = state[0][c]
+        a1 = state[1][c]
+        out[0][c] = gf_mul(9, a0) ^ gf_mul(2, a1)
+        out[1][c] = gf_mul(2, a0) ^ gf_mul(9, a1)
+    return out
+
+
+
+def rotl24(x, r):
+    """
+    Rotate a 24-bit integer x to the left by r bits.
+    """
+    x &= 0xFFFFFF
+    r %= 24
+    return ((x << r) & 0xFFFFFF) | (x >> (24 - r))
+
+
+def expand_key(master_key):
+    """
+    Simple key expansion for Mini AES. Takes a 3-byte master key and produces 5 round keys (16 bits each).
+    The round keys are derived from rotated views of the 24-bit master key.
+    24-bit master key: [k0 k1 k2] (3 bytes)
+    Round keys:
+    rk0 = (master_key rotated left by 0 bits) >> 8
+    rk1 = (master_key rotated left by 5 bits) >> 8
+    rk2 = (master_key rotated left by 10 bits) >> 8
+    rk3 = (master_key rotated left by 15 bits) >> 8
+    rk4 = (master_key rotated left by 20 bits) >> 8
+    """
+    if len(master_key) != 3:
+        raise ValueError("master_key must be exactly 3 bytes")
+
+    k = int.from_bytes(master_key, "big")  # 24-bit integer
+
+    # Derive 5 round keys (16-bit each) from rotated 24-bit views
+    rk0 = (rotl24(k, 0)  >> 8) & 0xFFFF
+    rk1 = (rotl24(k, 5)  >> 8) & 0xFFFF
+    rk2 = (rotl24(k, 10) >> 8) & 0xFFFF
+    rk3 = (rotl24(k, 15) >> 8) & 0xFFFF
+    rk4 = (rotl24(k, 20) >> 8) & 0xFFFF
+
+    return [rk0, rk1, rk2, rk3, rk4]
+
+
+
+
+def decrypt_block(block, round_keys):
+    if len(block) != 2:
+        raise ValueError("block must be exactly 2 bytes")
+
+    b = int.from_bytes(block, "big")
+    s = state_from_block(b)
+
+    # Reverse final round
+    s = add_round_key(s, round_keys[4])
+    s = inv_shift_rows(s)
+    s = inv_sub_bytes(s)
+
+    # Reverse rounds 3 -> 1
+    for r in range(3, 0, -1):
+        s = add_round_key(s, round_keys[r])
+        s = inv_mix_columns(s)
+        s = inv_shift_rows(s)
+        s = inv_sub_bytes(s)
+
+    # Reverse initial round
+    s = add_round_key(s, round_keys[0])
+
+    out = block_from_state(s)
+    return out.to_bytes(2, "big")
+
+
+def decrypt_bytes(data, round_keys):
+    if len(data) % 2 != 0:
+        raise ValueError("ciphertext length must be a multiple of 2 bytes")
+
+    out = bytearray()
+    for i in range(0, len(data), 2):
+        out += decrypt_block(data[i:i + 2], round_keys)
+
+    if not out:
+        return bytes(out)
+
+    pad_len = out[-1]
+    if pad_len not in (1, 2):
+        raise ValueError("bad padding")
+    if out[-pad_len:] != bytes([pad_len]) * pad_len:
+        raise ValueError("bad padding")
+    return bytes(out[:-pad_len])
+
+
+def decrypt_mini_AES(ciphertext_bytes, key):
+    round_keys = expand_key(key)
+    return decrypt_bytes(ciphertext_bytes, round_keys)
+
+
+
+
+
+
+key = bytes([0b01010101, 0b00110011, 0b11001100])
+
+ciphertext_bytes = decode_hex(ciphertext)
+decrypted_bytes = decrypt_mini_AES(ciphertext_bytes, key)
+print(decode_ASCII(decrypted_bytes))
+</code>
