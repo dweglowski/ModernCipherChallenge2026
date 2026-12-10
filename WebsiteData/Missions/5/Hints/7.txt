@@ -1,0 +1,1 @@
+48 bits can be brute forced quite easily but you will need to be pretty clever with some optimisations.

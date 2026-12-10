@@ -1,0 +1,46 @@
+<code>
+def add_round_key(state, rk):
+    """
+    Add the round key to the state (XORs it).
+    """
+    key_state = state_from_block(rk)
+    return [
+        [state[r][c] ^ key_state[r][c] for c in range(2)]
+        for r in range(2)
+    ]
+
+def rotl24(x, r):
+    """
+    Rotate a 24-bit integer x to the left by r bits.
+    """
+    x &= 0xFFFFFF
+    r %= 24
+    return ((x << r) & 0xFFFFFF) | (x >> (24 - r))
+
+
+def expand_key(master_key):
+    """
+    Simple key expansion for Mini AES. Takes a 3-byte master key and produces 5 round keys (16 bits each).
+    The round keys are derived from rotated views of the 24-bit master key.
+    24-bit master key: [k0 k1 k2] (3 bytes)
+    Round keys:
+    rk0 = (master_key rotated left by 0 bits) >> 8
+    rk1 = (master_key rotated left by 5 bits) >> 8
+    rk2 = (master_key rotated left by 10 bits) >> 8
+    rk3 = (master_key rotated left by 15 bits) >> 8
+    rk4 = (master_key rotated left by 20 bits) >> 8
+    """
+    if len(master_key) != 3:
+        raise ValueError("master_key must be exactly 3 bytes")
+
+    k = int.from_bytes(master_key, "big")  # 24-bit integer
+
+    # Derive 5 round keys (16-bit each) from rotated 24-bit views
+    rk0 = (rotl24(k, 0)  >> 8) & 0xFFFF
+    rk1 = (rotl24(k, 5)  >> 8) & 0xFFFF
+    rk2 = (rotl24(k, 10) >> 8) & 0xFFFF
+    rk3 = (rotl24(k, 15) >> 8) & 0xFFFF
+    rk4 = (rotl24(k, 20) >> 8) & 0xFFFF
+
+    return [rk0, rk1, rk2, rk3, rk4]
+</code>
