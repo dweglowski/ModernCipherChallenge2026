@@ -1,0 +1,1 @@
+Optimisation 1: Instead of calculating gf_mul every time, precompute all possible multiplications (all 16*16 of them) and cache them. Then instead of having to recalculate it each time, just use the cached result.

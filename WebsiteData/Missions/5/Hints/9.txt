@@ -1,0 +1,1 @@
+Like with previous challenges, find the only key which produces only printable characters in the decrypt.
