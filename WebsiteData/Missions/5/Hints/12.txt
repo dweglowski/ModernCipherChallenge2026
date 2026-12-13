@@ -1,0 +1,2 @@
+Optimisation 2: Instead of decrypting the entire ciphertext each time, decrypt only a few bytes first, and if a non-printable character appears, immediately discard it. This saves a lot of time decrypting a candidate that is already known to be wrong.
+For example, decrypt 2 bytes, then 10 bytes, then 50 bytes, and only then the entire text.
