@@ -1,0 +1,21 @@
+Harry,
+I've been following the Horizon reference from the repository records and I think we've got enough to say that Ellison's paper wasn't a one-off.
+I made a list of the other cases I could find. There are probably more, but these were the ones where I could establish a connection with reasonable confidence.
+1. Mara Ellison
+Paper withdrawn shortly before her conference appearance. Horizon requested the withdrawal through the university. Her supplementary dataset has also disappeared.
+2. Daniel Price
+Price was due to collaborate with a group studying links between pseudonymous writing accounts. The collaboration was cancelled and the grant was moved to a different project. Horizon had provided part of the original funding.
+3. Mehta Systems Group
+A paper on identifying communication patterns from traffic timing was accepted for a conference and then withdrawn before publication. The replacement project has Horizon funding and specifically excludes the dataset used in the original work.
+4. Northstar Analytics
+Small company working on privacy-preserving identity systems. Horizon acquired them shortly after they demonstrated that apparently unrelated user accounts could be linked using behavioural data. Most of the development team were offered positions in other Horizon-funded projects.
+5. The Atlas Dataset
+A large cross-platform dataset was made unavailable just before three research groups were due to combine their results. The official reason was an unresolved licensing issue. The university's correspondence mentions Horizon several times.
+Individually none of this proves much. There are perfectly respectable reasons for withdrawing a paper, changing a grant or buying a company.
+The problem is what happens when you put them together.
+Every case seems to involve research which was harmless on its own but became much more interesting when combined with something from another field.
+I've also found one particularly strange example. Horizon paid for a study which produced a useful result, then appears to have arranged for the follow-up work to be stopped. If they are trying to build the technology themselves, I can't see why they would do that.
+I think we need to stop asking what Horizon has taken and start asking what they don't want anyone else to put together.
+I've attached the most interesting technical report I found. It uses some terminology I don't recognise, but there are references to "linkage confidence" and "cross-domain identity inference".
+That sounds rather more worrying than anonymous datasets.
+Jodie
