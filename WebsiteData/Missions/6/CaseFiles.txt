@@ -1,0 +1,4 @@
+The message is encrypted with AES-128 CBC and the key has been wrapped with a mini RSA cipher.
+You are allowed to use existing libraries or cyberchef for the AES-128 once you know the key, but not for the RSA or factorisation, that you must do yourself.
+IV is prepended to the ciphertext.
+The AES key is wrapped in a mini RSA cipher as 2 blocks of 8 bytes each (zero padded before encryption).
