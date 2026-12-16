@@ -1,0 +1,19 @@
+RSA works using modular exponentiation.
+
+Encrypting a block (m) is simply:
+c = m^e mod N
+where e and N are the public key.
+
+Decryption works similarly:
+m = c^d mod n
+where d is the private exponent.
+
+So, how are d and e generated in the first place?
+
+You start with 2 large primes p and q.
+You then calculate N = p*q.
+Next, calculate Φ(N) = (p-1)*(q-1)
+Finally, you can calculate d using:
+d = e^-1 mod Φ(N)
+
+Therefore, if you can factorise N into p and q, you can calculate d and break the RSA encryption.
