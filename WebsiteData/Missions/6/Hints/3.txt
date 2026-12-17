@@ -1,0 +1,2 @@
+There are several algorithms that can factorise numbers much faster than simply trying every possible divisor.
+The algorithm I'd recommend using is called Pollard's Rho.
