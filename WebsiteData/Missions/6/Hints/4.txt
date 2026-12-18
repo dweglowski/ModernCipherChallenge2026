@@ -1,0 +1,31 @@
+Pollard's Rho works by generating a sequence of numbers and using the GCD (Greatest Common Divisor) to identify factors.
+
+Generating a sequence:
+
+First, choose a function:
+f(x) = (x^2 + 1) mod N
+Where N is the number you want to factorise.
+
+Start with an initial value, usually x = 2, and repeatedly apply the function to generate a sequence.
+
+Finding a factor:
+
+Use two pointers to move through the sequence:
+Slow pointer: Moves forward one step.
+Fast pointer: Moves forward two steps.
+
+After each iteration, calculate:
+d = GCD(|x - y|, N)
+Where x and y are the current values of the two pointers.
+
+There are three possible outcomes:
+If d = 1, no factor has been found. Continue.
+If 1 < d < N, you have found a factor!
+If d = N, the attempt has failed. Restart with a different constant.
+
+Example:
+Suppose N = 91, and the two pointers currently hold 19 and 40.
+d = GCD(|19 - 40|, 91) = GCD(21, 91) = 7
+So, 7 is a factor of 91!
+
+This should be everything you need to implement Pollard's Rho in code and factorise N.
