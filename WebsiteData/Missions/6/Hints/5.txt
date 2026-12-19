@@ -1,0 +1,57 @@
+<code>
+import math
+
+def pollard_rho(n):
+    """
+    Finds a non-trivial factor of a composite number n 
+    using Pollard's rho algorithm.
+    """
+
+    def polynomial_iteration(current_value, modulus, constant):
+        """
+        Generate the next value in the Pollard rho sequence.
+        f(x) = (x^2 + c) % n
+        """
+        return (current_value ** 2 + constant) % modulus
+
+    # Reject the trivial case of even numbers
+    if n % 2 == 0: 
+        return 2
+
+    slow_pointer = 2 # Tortoise
+    fast_pointer = 2 # Hare
+
+    gcd_value = 1
+
+    constant = 1 # Initial constant for the polynomial
+
+    while True: 
+        # Move Tortoise 1 step
+        slow_pointer = polynomial_iteration(slow_pointer, n, constant)
+        # Move Hare 2 steps
+        fast_pointer = polynomial_iteration(fast_pointer, n, constant)
+        fast_pointer = polynomial_iteration(fast_pointer, n, constant)
+
+        # Calculate the distance between the two pointers
+        difference = abs(slow_pointer - fast_pointer)
+        
+        gcd_value = math.gcd(difference, n)
+
+        # If gcd is not 1 we have found a non-trivial factor
+        if gcd_value > 1:
+            return gcd_value
+
+        # If the cycle loops without finding a factor, change the constant
+        if slow_pointer == fast_pointer:
+            constant += 1
+            slow_pointer = 2
+            fast_pointer = 2
+            gcd_value = 1
+
+        # Otherwise, continue the process until a factor is found
+
+
+
+
+print(pollard_rho(8051)) # 97 * 83
+</code>
