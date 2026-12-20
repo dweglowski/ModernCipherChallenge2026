@@ -1,0 +1,147 @@
+<code>
+import math
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+from cryptography.hazmat.primitives import padding
+
+
+AES_key_encrypted = "7c644d2c6c0332d3d84d307e6ee40aa977b5c1a473068aca"
+RSA_N = int("b790313a91ee8d74286158e9",16)
+RSA_E = 65537
+
+
+encrypted_message = "09b5da31bea6333..."
+
+
+
+def pollard_rho(n):
+    """
+    Finds a non-trivial factor of a composite number n 
+    using Pollard's rho algorithm.
+    """
+
+    def polynomial_iteration(current_value, modulus, constant):
+        """
+        Generate the next value in the Pollard rho sequence.
+        f(x) = (x^2 + c) % n
+        """
+        return (current_value ** 2 + constant) % modulus
+
+    # Reject the trivial case of even numbers
+    if n % 2 == 0: 
+        return 2
+
+    slow_pointer = 2 # Tortoise
+    fast_pointer = 2 # Hare
+
+    gcd_value = 1
+
+    constant = 1 # Initial constant for the polynomial
+
+    while True: 
+        # Move Tortoise 1 step
+        slow_pointer = polynomial_iteration(slow_pointer, n, constant)
+        # Move Hare 2 steps
+        fast_pointer = polynomial_iteration(fast_pointer, n, constant)
+        fast_pointer = polynomial_iteration(fast_pointer, n, constant)
+
+        # Calculate the distance between the two pointers
+        difference = abs(slow_pointer - fast_pointer)
+        
+        gcd_value = math.gcd(difference, n)
+
+        # If gcd is not 1 we have found a non-trivial factor
+        if gcd_value > 1:
+            return gcd_value
+
+        # If the cycle loops without finding a factor, change the constant
+        if slow_pointer == fast_pointer:
+            constant += 1
+            slow_pointer = 2
+            fast_pointer = 2
+            gcd_value = 1
+
+        # Otherwise, continue the process until a factor is found
+
+
+def factorise_RSA(n):
+    """
+    Factorizes a composite number n into its two prime factors using Pollard's rho algorithm.
+    """
+    
+    # Use Pollard's rho to find a non-trivial factor
+    factor = pollard_rho(n)
+
+    # Calculate the other factor
+    other_factor = n // factor
+    
+    return factor, other_factor
+
+
+def decrypt_AES(ciphertext, key):
+    """Decrypts the ciphertext with AES-128 CBC using the provided key."""
+    iv = ciphertext[:16]  # Extract the IV from the beginning of the ciphertext
+    actual_ciphertext = ciphertext[16:]  # The rest is the actual ciphertext
+
+    cipher = Cipher(algorithms.AES(key), modes.CBC(iv))
+    decryptor = cipher.decryptor()
+    padded_plaintext = decryptor.update(actual_ciphertext) + decryptor.finalize()
+
+    unpadder = padding.PKCS7(algorithms.AES.block_size).unpadder()
+    plaintext_bytes = unpadder.update(padded_plaintext) + unpadder.finalize()
+
+    return plaintext_bytes.decode('ascii')  # Convert bytes back to string
+
+def encrypt_chunk_RSA(data_chunk, n, e):
+    """Encrypts a chunk of data using RSA encryption with the provided public key (n, e)."""
+    # Convert the data chunk to an integer
+    m = int.from_bytes(data_chunk, 'big')
+    
+    # Ensure m is less than n
+    if m >= n:
+        raise ValueError("Data chunk is too large for the RSA modulus.")
+    
+    # Perform RSA encryption: c = m^e mod n
+    c = pow(m, e, n)
+    
+    # Convert the ciphertext integer back to bytes
+    ciphertext_chunk = c.to_bytes((n.bit_length() + 7) // 8, 'big')
+    
+    return ciphertext_chunk
+
+def decrypt_AES_key_with_RSA(encrypted_aes_key, d, n):
+    """Decrypts the AES key using RSA decryption with the provided private key (d, n)."""
+    decrypted_aes_key = b""
+    
+    # Split the encrypted AES key correctly sized chunks based on the RSA modulus size
+    CHUNK_SIZE = (n.bit_length() + 7) // 8  # Size of the RSA modulus in bytes
+    ORIGINAL_CHUNK_SIZE = 8  # Original chunk size of the AES key
+    for i in range(0, len(encrypted_aes_key), CHUNK_SIZE):
+        chunk = encrypted_aes_key[i:i + CHUNK_SIZE]
+        decrypted_chunk = encrypt_chunk_RSA(chunk, n, d) # Decryption is just encryption with private exponent d
+        decrypted_chunk = decrypted_chunk[-ORIGINAL_CHUNK_SIZE:]  # Take only the last 8 bytes (original chunk size)
+        decrypted_aes_key += decrypted_chunk
+
+    return decrypted_aes_key
+
+
+
+
+
+print(f"Modulus (n): {RSA_N}")
+print("Starting to break RSA public key...")
+
+P, Q = factorise_RSA(RSA_N)
+print(f"Broke RSA public key: P = {P}, Q = {Q}")
+
+phi_n = (P - 1) * (Q - 1)
+
+D = pow(RSA_E, -1, phi_n)
+print(f"Calculated private exponent (d): {D}")
+
+decrypted_AES_key = decrypt_AES_key_with_RSA(bytes.fromhex(AES_key_encrypted), D, RSA_N)
+print(f"Decrypted AES Key: {decrypted_AES_key.hex()}")
+
+ciphertext_bytes = bytes.fromhex(encrypted_message)
+decrypted_message = decrypt_AES(ciphertext_bytes, decrypted_AES_key)
+print(decrypted_message)
+</code>
