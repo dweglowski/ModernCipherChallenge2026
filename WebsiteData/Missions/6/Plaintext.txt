@@ -1,0 +1,27 @@
+Technical Assessment - Cross-Domain Identity Inference
+The purpose of this test was to determine whether apparently unrelated behavioural signals could be combined to improve identification of an anonymous user.
+The test subject was given four accounts on unrelated services and instructed to keep them separate. No real name, common username or shared profile information was used, and the subject was told not to reuse any distinctive phrases.
+The analysis was carried out in stages.
+Language model
+The writing samples from each account were compared. The results were better than random guessing, but not sufficiently reliable to establish that the accounts belonged to the same person.
+Interaction model
+Typing rhythm, response times and patterns of interaction with the interface were measured. Again, the result was suggestive but not conclusive.
+Network model
+We then compared the structure of the subject's interactions with other accounts. This produced a useful signal, although it was affected by changes in the subject's routine.
+Traffic model
+Finally, timing information from encrypted connections was examined without attempting to recover the contents of the communications. This produced another weak but measurable signal.
+None of these methods is particularly impressive in isolation.
+The interesting result came when they were combined.
+The four accounts could be linked with a confidence far beyond that obtained from any individual test. Removing any one of the four models reduced the confidence, but did not destroy the linkage.
+We repeated the experiment after deliberately changing the subject's behaviour on one account and replacing several of the accounts entirely.
+The result was broadly unchanged.
+This is important because it suggests that we are not identifying a particular account. We are identifying the person represented by the collection of accounts.
+There is no requirement to break encryption, recover the contents of private messages or discover an identifying piece of metadata. The signal is distributed across apparently unrelated observations.
+The obvious weakness is scale. This test used a known subject and a relatively small amount of data. There is no guarantee that the same effect will survive with a much larger population or less complete information.
+Even so, the result is difficult to explain as an artefact.
+One conclusion seems unavoidable: The separation between identities is much weaker than the separation between the datasets suggests.
+A second result may be more significant. The models used in this test were developed independently by researchers working in different fields. We did not design them as parts of a single identification system.
+This raises the possibility that other apparently unrelated signals could produce further improvements.
+That question has not yet been investigated.
+Assessment: preliminary evidence for high-confidence cross-domain identity linkage.
+Further work recommended.
